@@ -5,7 +5,6 @@ info:
   description: |
     API per la gestione dei percorsi formativi interni.
     **Come provare le API:** esegui `POST /api/utenti/login`, copia il `token` e premi **Authorize**.
-    Utenti di test: `academy@azienda.it` (REFERENTE), `mario.rossi@azienda.it` (DIPENDENTE) - password `Password123!`.
 servers:
   - url: /
 security:
@@ -30,10 +29,10 @@ paths:
               type: object
               required: [email, password]
               properties:
-                email: { type: string, example: academy@azienda.it }
-                password: { type: string, example: Password123! }
+                email: { type: string }
+                password: { type: string }
       responses:
-        '200':
+        "200":
           description: Token JWT e dati utente
           content:
             application/json:
@@ -41,9 +40,9 @@ paths:
                 type: object
                 properties:
                   token: { type: string }
-                  utente: { $ref: '#/components/schemas/Utente' }
-        '400': { $ref: '#/components/responses/Validazione' }
-        '401': { description: Credenziali non valide }
+                  utente: { $ref: "#/components/schemas/Utente" }
+        "400": { $ref: "#/components/responses/Validazione" }
+        "401": { description: Credenziali non valide }
   /api/utenti/register:
     post:
       tags: [Utenti]
@@ -60,36 +59,90 @@ paths:
                 cognome: { type: string }
                 email: { type: string }
                 password: { type: string, minLength: 8 }
-                ruolo: { type: string, enum: [DIPENDENTE, REFERENTE], default: DIPENDENTE }
+                ruolo:
+                  {
+                    type: string,
+                    enum: [DIPENDENTE, REFERENTE],
+                    default: DIPENDENTE,
+                  }
       responses:
-        '201': { description: Creato, content: { application/json: { schema: { $ref: '#/components/schemas/Utente' } } } }
-        '400': { $ref: '#/components/responses/Validazione' }
-        '401': { $ref: '#/components/responses/NonAutenticato' }
-        '403': { $ref: '#/components/responses/Vietato' }
-        '409': { description: Email già registrata }
+        "201":
+          {
+            description: Creato,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Utente" } },
+              },
+          }
+        "400": { $ref: "#/components/responses/Validazione" }
+        "401": { $ref: "#/components/responses/NonAutenticato" }
+        "403": { $ref: "#/components/responses/Vietato" }
+        "409": { description: Email già registrata }
   /api/utenti/me:
     get:
       tags: [Utenti]
       summary: Utente corrente
       responses:
-        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Utente' } } } }
-        '401': { $ref: '#/components/responses/NonAutenticato' }
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Utente" } },
+              },
+          }
+        "401": { $ref: "#/components/responses/NonAutenticato" }
   /api/utenti:
     get:
       tags: [Utenti]
       summary: Elenco utenti (solo REFERENTE)
       parameters:
-        - { name: ruolo, in: query, schema: { type: string, enum: [DIPENDENTE, REFERENTE] } }
-        - { name: q, in: query, description: Ricerca su nome, cognome, email, schema: { type: string } }
+        - {
+            name: ruolo,
+            in: query,
+            schema: { type: string, enum: [DIPENDENTE, REFERENTE] },
+          }
+        - {
+            name: q,
+            in: query,
+            description: Ricerca su nome,
+            cognome,
+            email,
+            schema: { type: string },
+          }
       responses:
-        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Utente' } } } } }
-        '403': { $ref: '#/components/responses/Vietato' }
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  {
+                    schema:
+                      {
+                        type: array,
+                        items: { $ref: "#/components/schemas/Utente" },
+                      },
+                  },
+              },
+          }
+        "403": { $ref: "#/components/responses/Vietato" }
   /api/categorie:
     get:
       tags: [Corsi]
       summary: Categorie per i filtri (referente - tutte; dipendente - le proprie)
       responses:
-        '200': { description: OK, content: { application/json: { schema: { type: array, items: { type: string } } } } }
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { type: array, items: { type: string } } },
+              },
+          }
   /api/corsi:
     get:
       tags: [Corsi]
@@ -99,68 +152,157 @@ paths:
         - { name: attivo, in: query, schema: { type: boolean } }
         - { name: q, in: query, schema: { type: string } }
       responses:
-        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Corso' } } } } }
-        '403': { $ref: '#/components/responses/Vietato' }
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  {
+                    schema:
+                      {
+                        type: array,
+                        items: { $ref: "#/components/schemas/Corso" },
+                      },
+                  },
+              },
+          }
+        "403": { $ref: "#/components/responses/Vietato" }
     post:
       tags: [Corsi]
       summary: Crea corso (solo REFERENTE)
       requestBody:
         required: true
-        content: { application/json: { schema: { $ref: '#/components/schemas/CorsoInput' } } }
+        content:
+          {
+            application/json:
+              { schema: { $ref: "#/components/schemas/CorsoInput" } },
+          }
       responses:
-        '201': { description: Creato, content: { application/json: { schema: { $ref: '#/components/schemas/Corso' } } } }
-        '400': { $ref: '#/components/responses/Validazione' }
-        '403': { $ref: '#/components/responses/Vietato' }
+        "201":
+          {
+            description: Creato,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Corso" } },
+              },
+          }
+        "400": { $ref: "#/components/responses/Validazione" }
+        "403": { $ref: "#/components/responses/Vietato" }
   /api/corsi/{id}:
-    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    parameters: [{ $ref: "#/components/parameters/Id" }]
     get:
       tags: [Corsi]
       summary: Dettaglio corso (solo REFERENTE)
       responses:
-        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Corso' } } } }
-        '404': { description: Non trovato }
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Corso" } },
+              },
+          }
+        "404": { description: Non trovato }
     put:
       tags: [Corsi]
       summary: Modifica corso, anche parziale (solo REFERENTE)
       requestBody:
         required: true
-        content: { application/json: { schema: { $ref: '#/components/schemas/CorsoInput' } } }
+        content:
+          {
+            application/json:
+              { schema: { $ref: "#/components/schemas/CorsoInput" } },
+          }
       responses:
-        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Corso' } } } }
-        '400': { $ref: '#/components/responses/Validazione' }
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Corso" } },
+              },
+          }
+        "400": { $ref: "#/components/responses/Validazione" }
     delete:
       tags: [Corsi]
       summary: Elimina corso (solo REFERENTE; 409 se ha assegnazioni)
       responses:
-        '204': { description: Eliminato }
-        '409': { description: Assegnazioni collegate }
+        "204": { description: Eliminato }
+        "409": { description: Assegnazioni collegate }
   /api/corsi/{id}/disattiva:
     put:
       tags: [Corsi]
       summary: Disattiva corso (solo REFERENTE)
-      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      parameters: [{ $ref: "#/components/parameters/Id" }]
       responses:
-        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Corso' } } } }
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Corso" } },
+              },
+          }
   /api/corsi/{id}/attiva:
     put:
       tags: [Corsi]
       summary: Riattiva corso (solo REFERENTE)
-      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      parameters: [{ $ref: "#/components/parameters/Id" }]
       responses:
-        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Corso' } } } }
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Corso" } },
+              },
+          }
   /api/assegnazioni-corsi:
     get:
       tags: [Assegnazioni]
       summary: Elenco assegnazioni (il dipendente vede solo le proprie)
       parameters:
-        - { name: stato, in: query, schema: { $ref: '#/components/schemas/Stato' } }
+        - {
+            name: stato,
+            in: query,
+            schema: { $ref: "#/components/schemas/Stato" },
+          }
         - { name: categoria, in: query, schema: { type: string } }
         - { name: corsoId, in: query, schema: { type: integer } }
-        - { name: dipendenteId, in: query, description: Solo REFERENTE (ignorato per i dipendenti), schema: { type: integer } }
-        - { name: scadenzaDa, in: query, schema: { type: string, format: date } }
+        - {
+            name: dipendenteId,
+            in: query,
+            description: Solo REFERENTE (ignorato per i dipendenti),
+            schema: { type: integer },
+          }
+        - {
+            name: scadenzaDa,
+            in: query,
+            schema: { type: string, format: date },
+          }
         - { name: scadenzaA, in: query, schema: { type: string, format: date } }
       responses:
-        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Assegnazione' } } } } }
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  {
+                    schema:
+                      {
+                        type: array,
+                        items: { $ref: "#/components/schemas/Assegnazione" },
+                      },
+                  },
+              },
+          }
     post:
       tags: [Assegnazioni]
       summary: Assegna un corso a un dipendente (solo REFERENTE)
@@ -174,22 +316,39 @@ paths:
               properties:
                 corsoId: { type: integer }
                 dipendenteId: { type: integer }
-                dataAssegnazione: { type: string, format: date, description: Default oggi }
+                dataAssegnazione:
+                  { type: string, format: date, description: Default oggi }
                 dataScadenza: { type: string, format: date }
       responses:
-        '201': { description: Creata, content: { application/json: { schema: { $ref: '#/components/schemas/Assegnazione' } } } }
-        '400': { $ref: '#/components/responses/Validazione' }
-        '403': { $ref: '#/components/responses/Vietato' }
-        '409': { description: Corso non attivo o assegnazione già aperta }
+        "201":
+          {
+            description: Creata,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Assegnazione" } },
+              },
+          }
+        "400": { $ref: "#/components/responses/Validazione" }
+        "403": { $ref: "#/components/responses/Vietato" }
+        "409": { description: Corso non attivo o assegnazione già aperta }
   /api/assegnazioni-corsi/{id}:
-    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    parameters: [{ $ref: "#/components/parameters/Id" }]
     get:
       tags: [Assegnazioni]
       summary: Dettaglio (403 se è di un altro dipendente)
       responses:
-        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Assegnazione' } } } }
-        '403': { $ref: '#/components/responses/Vietato' }
-        '404': { description: Non trovata }
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Assegnazione" } },
+              },
+          }
+        "403": { $ref: "#/components/responses/Vietato" }
+        "404": { description: Non trovata }
     put:
       tags: [Assegnazioni]
       summary: Modifica assegnazione, anche parziale (solo REFERENTE)
@@ -204,46 +363,84 @@ paths:
                 dipendenteId: { type: integer }
                 dataAssegnazione: { type: string, format: date }
                 dataScadenza: { type: string, format: date }
-                stato: { $ref: '#/components/schemas/Stato' }
-                dataCompletamento: { type: string, format: date, nullable: true }
+                stato: { $ref: "#/components/schemas/Stato" }
+                dataCompletamento:
+                  { type: string, format: date, nullable: true }
       responses:
-        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Assegnazione' } } } }
-        '400': { $ref: '#/components/responses/Validazione' }
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Assegnazione" } },
+              },
+          }
+        "400": { $ref: "#/components/responses/Validazione" }
     delete:
       tags: [Assegnazioni]
       summary: Annulla assegnazione (annullamento logico, solo REFERENTE)
       responses:
-        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Assegnazione' } } } }
-        '409': { description: Già completata o già annullata }
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Assegnazione" } },
+              },
+          }
+        "409": { description: Già completata o già annullata }
   /api/assegnazioni-corsi/{id}/completa:
     put:
       tags: [Assegnazioni]
       summary: Segna come completato (solo il DIPENDENTE titolare)
-      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      parameters: [{ $ref: "#/components/parameters/Id" }]
       responses:
-        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Assegnazione' } } } }
-        '403': { $ref: '#/components/responses/Vietato' }
-        '409': { description: Già completata o annullata }
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Assegnazione" } },
+              },
+          }
+        "403": { $ref: "#/components/responses/Vietato" }
+        "409": { description: Già completata o annullata }
   /api/assegnazioni-corsi/{id}/annulla:
     put:
       tags: [Assegnazioni]
       summary: Annulla assegnazione (solo REFERENTE)
-      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      parameters: [{ $ref: "#/components/parameters/Id" }]
       responses:
-        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Assegnazione' } } } }
-        '409': { description: Già completata o già annullata }
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Assegnazione" } },
+              },
+          }
+        "409": { description: Già completata o già annullata }
   /api/statistiche/academy:
     get:
       tags: [Statistiche]
       summary: Riepilogo per mese e categoria (solo REFERENTE)
       parameters:
-        - { name: mese, in: query, example: '2026-05', schema: { type: string } }
+        - {
+            name: mese,
+            in: query,
+            example: "2026-05",
+            schema: { type: string },
+          }
         - { name: dal, in: query, schema: { type: string, format: date } }
         - { name: al, in: query, schema: { type: string, format: date } }
         - { name: categoria, in: query, schema: { type: string } }
         - { name: dipendenteId, in: query, schema: { type: integer } }
       responses:
-        '200':
+        "200":
           description: OK
           content:
             application/json:
@@ -252,18 +449,18 @@ paths:
                 items:
                   type: object
                   properties:
-                    mese: { type: string, example: '2026-05' }
+                    mese: { type: string, example: "2026-05" }
                     categoria: { type: string, example: Sicurezza }
                     numeroAssegnazioni: { type: integer, example: 18 }
                     numeroCompletamenti: { type: integer, example: 12 }
                     percentualeCompletamento: { type: number, example: 66.67 }
-        '403': { $ref: '#/components/responses/Vietato' }
+        "403": { $ref: "#/components/responses/Vietato" }
   /api/dashboard:
     get:
       tags: [Dashboard]
       summary: Dati dashboard in base al ruolo
       responses:
-        '200': { description: OK }
+        "200": { description: OK }
 components:
   securitySchemes:
     bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
@@ -272,7 +469,8 @@ components:
   responses:
     Validazione: { description: Dati non validi (errore + dettagli per campo) }
     NonAutenticato: { description: Token mancante o non valido }
-    Vietato: { description: Operazione non consentita per il ruolo o per i dati }
+    Vietato:
+      { description: Operazione non consentita per il ruolo o per i dati }
   schemas:
     Stato: { type: string, enum: [Assegnato, Completato, Scaduto, Annullato] }
     Utente:
@@ -295,7 +493,7 @@ components:
         attivo: { type: boolean }
     Corso:
       allOf:
-        - { $ref: '#/components/schemas/CorsoInput' }
+        - { $ref: "#/components/schemas/CorsoInput" }
         - { type: object, properties: { id: { type: integer } } }
     Assegnazione:
       type: object
@@ -305,7 +503,7 @@ components:
         dipendenteId: { type: integer }
         dataAssegnazione: { type: string, format: date }
         dataScadenza: { type: string, format: date }
-        stato: { $ref: '#/components/schemas/Stato' }
+        stato: { $ref: "#/components/schemas/Stato" }
         dataCompletamento: { type: string, format: date, nullable: true }
-        corso: { $ref: '#/components/schemas/Corso' }
-        dipendente: { $ref: '#/components/schemas/Utente' }
+        corso: { $ref: "#/components/schemas/Corso" }
+        dipendente: { $ref: "#/components/schemas/Utente" }
